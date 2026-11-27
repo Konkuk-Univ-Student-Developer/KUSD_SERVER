@@ -34,4 +34,4 @@ jobs:
 
               cd ~/sources/backend-prod
               docker compose up -d --build --no-deps app-staging
-          fi
+            fi
