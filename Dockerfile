@@ -1,10 +1,22 @@
-FROM openjdk:17
-ARG JAR_FILE=build/libs/*.jar
 
-# 작업 디렉토리 설정
-WORKDIR /KUSD_SERVER
+# 1. Gradle 빌드
+FROM eclipse-temurin:17-jdk AS builder
 
-COPY ${JAR_FILE} app.jar
+WORKDIR /app
 
-# 실행 명령어
+COPY . .
+
+RUN chmod +x ./gradlew
+RUN ./gradlew --no-daemon bootJar -x test
+
+# 2. Spring Boot 실행
+FROM eclipse-temurin:17-jre
+
+WORKDIR /app
+
+COPY --from=builder /app/build/libs/*.jar app.jar
+
+EXPOSE 8080
+
 ENTRYPOINT ["java", "-jar", "app.jar"]
+
